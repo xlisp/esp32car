@@ -13,10 +13,13 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <termios.h>
+#include <time.h>
 #include <unistd.h>
 #include <sys/select.h>
 
@@ -25,8 +28,21 @@
 static int ser = -1;
 static int speedPct = 50;   /* 速度档 0-90% */
 static int vl = 0, vr = 0;  /* 当前目标轮速 */
+static int64_t lastSentMs = 0;
 static struct termios tioSaved;
 static int tioRaw = 0;
+static volatile sig_atomic_t gotSignal = 0;
+
+static void onSignal(int sig) {
+  (void)sig;
+  gotSignal = 1;
+}
+
+static int64_t nowMs(void) {
+  struct timespec ts;
+  clock_gettime(CLOCK_MONOTONIC, &ts);
+  return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
 
 static void sendLine(const char* s) {
   if (write(ser, s, strlen(s)) < 0)
@@ -38,11 +54,13 @@ static void sendMotion(void) {
   int n = snprintf(line, sizeof line, "m%d,%d\n", vl, vr);
   if (n > 0 && write(ser, line, (size_t)n) < 0)
     fprintf(stderr, "[carctl] 串口写入失败\n");
+  lastSentMs = nowMs();
 }
 
 static void restoreAndStop(void) {
   if (ser >= 0) {
     sendLine("s\n");
+    tcdrain(ser);  /* 确保停止命令发出去再关闭串口 */
     close(ser);
     ser = -1;
   }
@@ -52,11 +70,21 @@ static void restoreAndStop(void) {
   }
 }
 
+static int applySpeed(int v) {
+  if (v > 0) return speedPct;
+  if (v < 0) return -speedPct;
+  return 0;
+}
+
 int main(int argc, char** argv) {
   if (argc != 2) {
-    fprintf(stderr, "用法: %s 串口设备  (如 /dev/ttyUSB0 /dev/ttyACM0)\n", argv[0]);
+    fprintf(stderr, "用法: %s 串口设备  (如 /dev/cu.usbserial-1420 或 /dev/ttyUSB0)\n", argv[0]);
     return 1;
   }
+
+  signal(SIGINT, onSignal);
+  signal(SIGTERM, onSignal);
+  signal(SIGHUP, onSignal);
 
   ser = open(argv[1], O_RDWR | O_NOCTTY | O_NONBLOCK);
   if (ser < 0) {
@@ -86,22 +114,31 @@ int main(int argc, char** argv) {
   printf("[carctl] 串口 %s 已连接 (115200)。打开串口可能使 ESP32 复位, 稍等即好。\n", argv[1]);
   printf("[carctl] w前进 x后退 a左转 d右转 s停 0-9调速 ?状态 q退出\n");
 
-  for (;;) {
+  int nfds = (ser > STDIN_FILENO ? ser : STDIN_FILENO) + 1;
+  lastSentMs = nowMs();
+
+  while (!gotSignal) {
     fd_set rfds;
     FD_ZERO(&rfds);
     FD_SET(STDIN_FILENO, &rfds);
     FD_SET(ser, &rfds);
-    struct timeval tv = {0, HEARTBEAT_MS * 1000};
-    int r = select(ser + 1, &rfds, NULL, NULL, &tv);
+
+    int64_t waitMs = HEARTBEAT_MS;
+    if (vl != 0 || vr != 0) {
+      int64_t elapsed = nowMs() - lastSentMs;
+      waitMs = elapsed >= HEARTBEAT_MS ? 0 : (HEARTBEAT_MS - elapsed);
+    }
+    struct timeval tv = {0, (int)(waitMs * 1000)};
+    int r = select(nfds, &rfds, NULL, NULL, &tv);
     if (r < 0) {
       if (errno == EINTR) continue;
       perror("select");
       break;
     }
-    if (r == 0) {  /* 心跳: 重发运动命令, 防止固件 failsafe 刹车 */
-      if (vl != 0 || vr != 0) sendMotion();
-      continue;
+    if ((vl != 0 || vr != 0) && nowMs() - lastSentMs >= HEARTBEAT_MS) {
+      sendMotion();  /* 基于单调时钟发心跳, 不会被串口回显或按键饿死 */
     }
+    if (r == 0) continue;
     if (FD_ISSET(ser, &rfds)) {
       char b[256];
       ssize_t n = read(ser, b, sizeof b);
@@ -134,12 +171,18 @@ int main(int argc, char** argv) {
         default:
           if (c >= '0' && c <= '9') {
             speedPct = (c - '0') * 10;
-            printf("[carctl] 速度档 %d%%\r\n", speedPct);
+            printf("[carctl] 速度档 %d%%\n", speedPct);
+            if (vl != 0 || vr != 0) {
+              vl = applySpeed(vl);
+              vr = applySpeed(vr);
+              sendMotion();
+              printf("[carctl] L=%d R=%d\n", vl, vr);
+            }
           }
           continue;
       }
       sendMotion();
-      printf("[carctl] L=%d R=%d\r\n", vl, vr);
+      printf("[carctl] L=%d R=%d\n", vl, vr);
     }
   }
 
