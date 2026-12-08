@@ -2,6 +2,11 @@
 
 两个一体化伺服轮（内置 FOC 驱动器）+ 万向轮底盘，ESP32 通过 USB 串口接收命令控制。
 
+> **📖 推荐直接看高清图文完整教程：[docs/TUTORIAL.md](docs/TUTORIAL.md)**
+> - [图 1：完整接线总图](docs/01_wiring_overview.png)
+> - [图 2：面包板实物插法 & 电容/电阻/胶壳识别](docs/02_breadboard_detail.png)
+> - [图 3：1→2→3→4 分步上电调试流程](docs/03_bringup_steps.png)
+
 ## 还需要买什么
 
 **阶段一：台面测试（现在就能做）**——ESP32 直接插电脑 USB-C 供电（板载 CH340C 串口芯片，**不需要外接 USB-TTL**），12V 电源只给轮子供电：
