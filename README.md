@@ -8,6 +8,7 @@
 > - [图 3：1→2→3→4 分步上电调试流程](docs/03_bringup_steps.png)
 > - [示波器手把手教程（Tektronix TDS 2022B 专用）](docs/OSCILLOSCOPE_GUIDE.md)
 > - [面包板实战使用指南（宽版 ESP32 占满孔位解法 & 电阻插法）](docs/BREADBOARD_GUIDE.md)
+> - [实验进度日志 & 明日工作计划](docs/PROGRESS_AND_PLAN.md)
 
 ## 还需要买什么
 
