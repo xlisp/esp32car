@@ -42,6 +42,8 @@
 ![1234分步调试流程](03_bringup_steps.png)
 
 ### Step 1：先用示波器验 ESP32（不接 12V、不接轮子）
+> 💡 针对你的 **Tektronix TDS 2022B** 示波器的逐键操作指南、探头校准与排障，请看：[OSCILLOSCOPE_GUIDE.md](OSCILLOSCOPE_GUIDE.md)
+
 1. ESP32 用 USB-C 插电脑，烧录固件并编译上位机：
    ```bash
    pio run -t upload --upload-port /dev/cu.usbserial-1420

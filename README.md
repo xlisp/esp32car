@@ -6,6 +6,7 @@
 > - [图 1：完整接线总图](docs/01_wiring_overview.png)
 > - [图 2：面包板实物插法 & 电容/电阻/胶壳识别](docs/02_breadboard_detail.png)
 > - [图 3：1→2→3→4 分步上电调试流程](docs/03_bringup_steps.png)
+> - [示波器手把手教程（Tektronix TDS 2022B 专用）](docs/OSCILLOSCOPE_GUIDE.md)
 
 ## 还需要买什么
 
