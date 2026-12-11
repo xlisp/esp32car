@@ -12,6 +12,8 @@
 
 ![完整接线总图](01_wiring_overview.png)
 
+> 💡 **想看懂每颗电阻、电容与共地背后的电气原理（含实测内部上拉/下拉模型与定量计算）？** 请看高清等效电路图与中文详解：[图 4：完整等效电路图](04_equivalent_circuit.png) · [EQUIVALENT_CIRCUIT.md](EQUIVALENT_CIRCUIT.md)
+
 ### 接线速查表（直接核对 ESP32 板载丝印）
 
 | 信号 / 电源 | 左轮线束 | 右轮线束 | 接 ESP32 丝印 | 保护件 / 说明 |
