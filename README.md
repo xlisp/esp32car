@@ -7,6 +7,8 @@
 > - [图 2：面包板实物插法 & 电容/电阻/胶壳识别](docs/02_breadboard_detail.png)
 > - [图 3：1→2→3→4 分步上电调试流程](docs/03_bringup_steps.png)
 > - [图 4：完整等效电路图（实测参数建模版）](docs/04_equivalent_circuit.png) · [等效电路原理与参数核验手册](docs/EQUIVALENT_CIRCUIT.md)
+> - [25kHz PWM 原理、数字量化步数与 ESP32 时钟树深度解析](docs/PWM_CLOCK_QUANTIZATION.md)
+> - [嵌入式硬件电路计算方法手册（等效电压 · 等效电路 · 工程定量分析篇）](docs/CIRCUIT_CALCULATION_METHODS.md)
 > - [示波器手把手教程（Tektronix TDS 2022B 专用）](docs/OSCILLOSCOPE_GUIDE.md)
 > - [面包板实战使用指南（宽版 ESP32 占满孔位解法 & 电阻插法）](docs/BREADBOARD_GUIDE.md)
 > - [实验进度日志 & 明日工作计划](docs/PROGRESS_AND_PLAN.md)

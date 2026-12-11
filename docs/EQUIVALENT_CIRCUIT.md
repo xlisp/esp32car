@@ -5,6 +5,8 @@
 > - 物理接线怎么连 → 看 [01_wiring_overview.png](01_wiring_overview.png) 与 [TUTORIAL.md](TUTORIAL.md)
 > - 面包板插哪个孔 → 看 [02_breadboard_detail.png](02_breadboard_detail.png) 与 [BREADBOARD_GUIDE.md](BREADBOARD_GUIDE.md)
 > - **电路背后为什么安全可靠 → 看本文与下方等效电路图**
+> - **想系统掌握通用电路算法（PWM 等效电压、戴维南、弥尔曼、RC、电容储能与电机方程）→ 看 [CIRCUIT_CALCULATION_METHODS.md](CIRCUIT_CALCULATION_METHODS.md)**
+> - **想深挖为什么用 25kHz、量化多少步、ESP32 80MHz 时钟限制 → 看 [PWM_CLOCK_QUANTIZATION.md](PWM_CLOCK_QUANTIZATION.md)**
 
 ---
 
